@@ -1,0 +1,104 @@
+{
+  "name": "agy-cli-orchestrator",
+  "displayName": "Antigravity CLI Orchestrator (Codex & Claude)",
+  "description": "Open-source Antigravity / VS Code extension that lets the main model orchestrate Codex CLI & Claude CLI to save tokens/quota, with 4 quick toggles, dual 5h/weekly quota tracking, Read-only safety, git diff review, realtime stats, and EN/VI UI.",
+  "version": "0.1.0",
+  "publisher": "open-source",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18.0.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agy-orchestrator",
+          "title": "CLI Orchestrator",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "agy-orchestrator": [
+        {
+          "type": "webview",
+          "id": "agyOrchestrator.sidebar",
+          "name": "Codex & Claude Orchestrator"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agyOrchestrator.toggleGlobal",
+        "title": "CLI Orchestrator: Toggle Global Enabled"
+      },
+      {
+        "command": "agyOrchestrator.toggleEditMode",
+        "title": "CLI Orchestrator: Toggle Read-Only / Edit Mode"
+      },
+      {
+        "command": "agyOrchestrator.installAntigravityIntegration",
+        "title": "CLI Orchestrator: Install Antigravity MCP & Rules"
+      },
+      {
+        "command": "agyOrchestrator.refreshQuota",
+        "title": "CLI Orchestrator: Refresh Quotas"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity CLI Orchestrator",
+      "properties": {
+        "agyOrchestrator.codexCommand": {
+          "type": "string",
+          "default": "codex",
+          "description": "Path or command name for Codex CLI"
+        },
+        "agyOrchestrator.claudeCommand": {
+          "type": "string",
+          "default": "claude",
+          "description": "Path or command name for Claude CLI"
+        },
+        "agyOrchestrator.defaultCodexModel": {
+          "type": "string",
+          "default": "gpt-5.3-codex",
+          "description": "Default Codex model for read-only/light tasks"
+        },
+        "agyOrchestrator.strongCodexModel": {
+          "type": "string",
+          "default": "gpt-5.4",
+          "description": "Stronger Codex model used in Edit mode or when Prefer Codex is active"
+        },
+        "agyOrchestrator.defaultClaudeModel": {
+          "type": "string",
+          "default": "sonnet",
+          "description": "Default Claude CLI model"
+        },
+        "agyOrchestrator.autoDisableThreshold": {
+          "type": "number",
+          "default": 20,
+          "description": "Auto-disable threshold (%) for 5h Codex quota when Auto-disable <= 20% is enabled"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node --test dist/test/*.test.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
