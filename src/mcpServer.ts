@@ -71,6 +71,22 @@ const TOOLS = [
     },
   },
   {
+    name: 'orchestrator_configure',
+    description:
+      'Toggle orchestrator switches directly from Antigravity: globalEnabled, preferCodex, autoDisableAt20, conversation mode (read-only | edit), or language (vi | en).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        globalEnabled: { type: 'boolean' },
+        preferCodex: { type: 'boolean' },
+        autoDisableAt20: { type: 'boolean' },
+        mode: { type: 'string', enum: ['read-only', 'edit'] },
+        conversationId: { type: 'string' },
+        language: { type: 'string', enum: ['vi', 'en'] },
+      },
+    },
+  },
+  {
     name: 'delegate_to_claude',
     description:
       'Delegate repo reading, analysis, review, drafting, or (when Edit mode is enabled) edits to Claude CLI.',
@@ -139,6 +155,47 @@ async function handleToolCall(name: string, args: Record<string, unknown>) {
                 autoDisableAt20: state.settings.autoDisableAt20,
               },
               quotas: state.quotas,
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+
+  if (name === 'orchestrator_configure') {
+    const convId =
+      typeof args.conversationId === 'string' && args.conversationId.trim()
+        ? args.conversationId.trim()
+        : store.read().settings.activeConversationId || 'default';
+
+    const updated = store.update((s) => {
+      if (typeof args.globalEnabled === 'boolean') s.settings.globalEnabled = args.globalEnabled;
+      if (typeof args.preferCodex === 'boolean') s.settings.preferCodex = args.preferCodex;
+      if (typeof args.autoDisableAt20 === 'boolean') s.settings.autoDisableAt20 = args.autoDisableAt20;
+      if (args.language === 'vi' || args.language === 'en') s.settings.language = args.language;
+      if (args.mode === 'read-only' || args.mode === 'edit') {
+        s.settings.activeConversationId = convId;
+        s.settings.conversationModes[convId] = args.mode;
+      }
+    });
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              ok: true,
+              activeConversationId: updated.settings.activeConversationId,
+              mode: store.getConversationMode(convId),
+              settings: {
+                globalEnabled: updated.settings.globalEnabled,
+                preferCodex: updated.settings.preferCodex,
+                autoDisableAt20: updated.settings.autoDisableAt20,
+                language: updated.settings.language,
+              },
             },
             null,
             2
